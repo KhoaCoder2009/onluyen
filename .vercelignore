@@ -1,0 +1,10 @@
+desktop/
+rust/
+data/
+docs/
+templates/
+__pycache__/
+*.pyw
+*.bat
+*.lnk
+.env.local

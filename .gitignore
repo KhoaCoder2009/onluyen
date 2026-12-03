@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+dist/
+.env
+.env.local
+.env*.local
+data/
+*.db
+*.db-shm
+*.db-wal
+npm-debug.log*
+tsconfig.tsbuildinfo
+.DS_Store
+__pycache__/
+*.pyc
+rust/*/target/

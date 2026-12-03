@@ -1,0 +1,223 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+@import "highlight.js/styles/github.min.css";
+
+:root {
+  --bg-canvas: #fff9f5;
+  --bg-subtle: #f7f7fc;
+  --bg-card: #ffffff;
+  --surface-canvas: #fff9f5;
+  --surface-subtle: #f7f7fc;
+  --surface-muted: #f2f0f8;
+  --border-soft: #ece8f2;
+  --border-hover: #dcd5ea;
+  --border-hairline: #ece8f2;
+
+  /* Soft UI Pastel Palette */
+  --pastel-lavender: #e9e2ff;
+  --pastel-mint: #ddf5e9;
+  --pastel-sky: #ddeeff;
+  --pastel-peach: #ffe5d9;
+  --pastel-butter: #fff1c9;
+  --pastel-pink: #ffe1ec;
+  --pastel-blue-lavender: #e5e8ff;
+
+  /* Typography */
+  --text-heading: #303247;
+  --text-body: #55576a;
+  --text-subtle: #6e7085;
+  --text-muted: #9293a5;
+  --text-primary: #303247;
+  --text-secondary: #55576a;
+
+  /* Interactive */
+  --brand-primary: #8175d8;
+  --brand-primary-hover: #6d60c5;
+  --brand-soft: #e9e2ff;
+  --color-success: #56b98c;
+  --color-warning: #e7ae52;
+  --color-danger: #e97880;
+
+  /* Soft Elevation */
+  --shadow-soft-xs: 0 2px 8px -2px rgba(48, 50, 71, 0.05);
+  --shadow-soft-sm: 0 6px 20px -6px rgba(48, 50, 71, 0.07), 0 2px 6px -2px rgba(48, 50, 71, 0.03);
+  --shadow-soft-md: 0 12px 28px -8px rgba(48, 50, 71, 0.1), 0 4px 10px -4px rgba(48, 50, 71, 0.04);
+  --shadow-soft-lg: 0 22px 44px -12px rgba(48, 50, 71, 0.14), 0 6px 16px -6px rgba(48, 50, 71, 0.05);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+    background-color: var(--bg-canvas);
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-heading);
+    font-family: var(--font-sans), "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--pastel-lavender);
+    color: var(--text-heading);
+  }
+
+  input,
+  textarea,
+  select {
+    caret-color: var(--brand-primary);
+  }
+
+  /* Subtle pastel scrollbars */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--bg-canvas);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #dad5e8;
+    border-radius: 9999px;
+    border: 2px solid var(--bg-canvas);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #bfb7da;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-code {
+  font-family: var(--font-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Soft UI Card Surfaces */
+.soft-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  box-shadow: var(--shadow-soft-sm);
+}
+
+.soft-card-hover {
+  transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out), border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+}
+
+.soft-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-soft-md);
+  border-color: var(--border-hover);
+}
+
+/* KaTeX responsive overflow on small screens */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.35rem 0;
+  margin: 0.5rem 0;
+}
+
+/* Gentle Page Entrance */
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-fade {
+  animation: pageFadeIn 320ms var(--ease-out) both;
+}
+
+/* Gentle staggered entrance for direct children of a page */
+.animate-page-fade > * > * {
+  animation: pageRise 420ms var(--ease-out) both;
+}
+.animate-page-fade > * > *:nth-child(1) { animation-delay: 0ms; }
+.animate-page-fade > * > *:nth-child(2) { animation-delay: 60ms; }
+.animate-page-fade > * > *:nth-child(3) { animation-delay: 110ms; }
+.animate-page-fade > * > *:nth-child(4) { animation-delay: 160ms; }
+.animate-page-fade > * > *:nth-child(n + 5) { animation-delay: 200ms; }
+
+@keyframes pageRise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Smooth cross-page fade for browsers supporting view transitions */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-timing-function: var(--ease-out);
+}
+
+/* Modal subtle slide-pop */
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modal-pop {
+  animation: modalPop 180ms var(--ease-out);
+}
+
+/* Warm pastel skeleton pulse */
+@keyframes shimmerPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.56;
+  }
+}
+
+.skeleton-pulse {
+  animation: shimmerPulse 1.4s ease-in-out infinite;
+  background-color: #efebf6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .soft-card-hover:hover {
+    transform: none !important;
+  }
+}

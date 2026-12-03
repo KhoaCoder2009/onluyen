@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 240" width="420" height="240" role="img" aria-label="Sơ đồ mạch điện xoay chiều R-L-C mắc nối tiếp">
+  <rect width="420" height="240" fill="#ffffff" rx="8"/>
+  <!-- Main wires -->
+  <g stroke="#0f172a" stroke-width="2" fill="none">
+    <!-- Left terminal A -->
+    <circle cx="40" cy="100" r="4" fill="#ffffff"/>
+    <line x1="44" y1="100" x2="80" y2="100"/>
+    <!-- Resistor R -->
+    <rect x="80" y="86" width="66" height="28" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+    <line x1="146" y1="100" x2="180" y2="100"/>
+    <!-- Inductor L (3 arcs) -->
+    <path d="M 180 100 A 12 14 0 0 1 204 100 A 12 14 0 0 1 228 100 A 12 14 0 0 1 252 100"/>
+    <line x1="252" y1="100" x2="294" y2="100"/>
+    <!-- Capacitor C -->
+    <line x1="294" y1="78" x2="294" y2="122" stroke-width="2.5"/>
+    <line x1="306" y1="78" x2="306" y2="122" stroke-width="2.5"/>
+    <!-- Right terminal B -->
+    <line x1="306" y1="100" x2="376" y2="100"/>
+    <circle cx="380" cy="100" r="4" fill="#ffffff"/>
+  </g>
+  <!-- Labels -->
+  <g font-family="sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">
+    <text x="40" y="84" font-weight="bold">A</text>
+    <text x="380" y="84" font-weight="bold">B</text>
+    <text x="113" y="105" font-weight="bold">R = 100 Ω</text>
+    <text x="216" y="72" font-weight="bold" fill="#dc2626">L = 2/π H</text>
+    <text x="300" y="145" font-weight="bold" fill="#2563eb">C = 10⁻⁴/π F</text>
+    <text x="210" y="200" font-size="14" fill="#334155">u_AB = 200√2 cos(100πt) (V)</text>
+  </g>
+</svg>
