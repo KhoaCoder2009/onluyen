@@ -202,12 +202,20 @@ export async function ensureDbInitialized(): Promise<void> {
         const pool = await getPgPool();
         await pool.query("SELECT 1");
       } else {
+        if (process.env.VERCEL) {
+          throw new Error(
+            "Chưa cấu hình biến môi trường DATABASE_URL trên Vercel (cần chuỗi PostgreSQL / Supabase)."
+          );
+        }
         const db = getSqliteInstance();
         const schemaPath = path.join(process.cwd(), "src", "lib", "db", "sqlite-schema.sql");
         const schemaSql = fs.readFileSync(schemaPath, "utf-8");
         db.exec(schemaSql);
       }
-    })();
+    })().catch((err) => {
+      globalForDb.__examhubDbInitPromise = undefined;
+      throw err;
+    });
   }
   return globalForDb.__examhubDbInitPromise;
 }
