@@ -69,9 +69,9 @@ async function getPgPool(): Promise<Pool> {
       connectionString: connStr,
       // Serverless (Vercel): few connections per instance, none kept idle
       max: process.env.VERCEL ? 3 : 10,
-      min: process.env.VERCEL ? 0 : 2,
-      idleTimeoutMillis: process.env.VERCEL ? 10_000 : 300_000,
-      connectionTimeoutMillis: 10_000,
+      min: 0,
+      idleTimeoutMillis: process.env.VERCEL ? 10_000 : 120_000,
+      connectionTimeoutMillis: 20_000,
       keepAlive: true,
       keepAliveInitialDelayMillis: 15_000,
       ...(isLocalPg ? {} : { ssl: { rejectUnauthorized: false } }),
@@ -246,13 +246,28 @@ function makeTxClient(inner: DbClient, pendingSql: string[]): DbClient {
   };
 }
 
+function isTransientPgError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err ?? "");
+  return /Connection terminated|ECONNRESET|ETIMEDOUT|timeout|Client has encountered a connection error/i.test(msg);
+}
+
+async function runPgWithRetry<R>(fn: (client: DbClient) => Promise<R>): Promise<R> {
+  try {
+    return await fn(makePgClient(await getPgPool()));
+  } catch (err) {
+    if (!isTransientPgError(err)) throw err;
+    globalForDb.__examhubDbInitPromise = undefined;
+    return await fn(makePgClient(await getPgPool()));
+  }
+}
+
 export async function query<T = Record<string, unknown>>(
   sql: string,
   params: unknown[] = []
 ): Promise<T[]> {
   await ensureDbInitialized();
   const res = isPostgresMode()
-    ? await makePgClient(await getPgPool()).query<T>(sql, params)
+    ? await runPgWithRetry((c) => c.query<T>(sql, params))
     : await makeSqliteClient(getSqliteInstance()).query<T>(sql, params);
   if (isMutatingSql(sql)) invalidateCacheForSql(sql);
   return res;
@@ -264,7 +279,7 @@ export async function queryOne<T = Record<string, unknown>>(
 ): Promise<T | null> {
   await ensureDbInitialized();
   const res = isPostgresMode()
-    ? await makePgClient(await getPgPool()).queryOne<T>(sql, params)
+    ? await runPgWithRetry((c) => c.queryOne<T>(sql, params))
     : await makeSqliteClient(getSqliteInstance()).queryOne<T>(sql, params);
   if (isMutatingSql(sql)) invalidateCacheForSql(sql);
   return res;
@@ -276,7 +291,7 @@ export async function execute(
 ): Promise<{ rowCount: number }> {
   await ensureDbInitialized();
   const res = isPostgresMode()
-    ? await makePgClient(await getPgPool()).execute(sql, params)
+    ? await runPgWithRetry((c) => c.execute(sql, params))
     : await makeSqliteClient(getSqliteInstance()).execute(sql, params);
   invalidateCacheForSql(sql);
   return res;
