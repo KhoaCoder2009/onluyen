@@ -60,17 +60,22 @@ async function getPgPool(): Promise<Pool> {
     // Return PostgreSQL NUMERIC (OID 1700) and INT8/COUNT (OID 20) as JS numbers like SQLite
     types.setTypeParser(1700, (val: string) => Number.parseFloat(val));
     types.setTypeParser(20, (val: string) => Number.parseInt(val, 10));
-    const connStr = process.env.DATABASE_URL || "";
+    let connStr = process.env.DATABASE_URL || "";
+    // Supabase Session Pooler (port 5432) caps total clients at 15 and fails under serverless/multi-tab load.
+    // Automatically upgrade pooler.supabase.com:5432 to Transaction Pooler (:6543).
+    if (/\.pooler\.supabase\.com:5432\b/i.test(connStr)) {
+      connStr = connStr.replace(/(\.pooler\.supabase\.com):5432\b/i, "$1:6543");
+    }
     const isLocalPg =
       connStr.includes("localhost") ||
       connStr.includes("127.0.0.1") ||
       process.env.DATABASE_SSL === "false";
     const pool = new Pool({
       connectionString: connStr,
-      // Serverless (Vercel): few connections per instance, none kept idle
-      max: process.env.VERCEL ? 3 : 10,
+      // Keep pool lean so local + Vercel never exhaust Supabase pooler
+      max: process.env.VERCEL ? 2 : 5,
       min: 0,
-      idleTimeoutMillis: process.env.VERCEL ? 10_000 : 120_000,
+      idleTimeoutMillis: process.env.VERCEL ? 5_000 : 30_000,
       connectionTimeoutMillis: 20_000,
       keepAlive: true,
       keepAliveInitialDelayMillis: 15_000,
@@ -248,7 +253,7 @@ function makeTxClient(inner: DbClient, pendingSql: string[]): DbClient {
 
 function isTransientPgError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err ?? "");
-  return /Connection terminated|ECONNRESET|ETIMEDOUT|timeout|Client has encountered a connection error/i.test(msg);
+  return /Connection terminated|ECONNRESET|ETIMEDOUT|timeout|Client has encountered a connection error|EMAXCONNSESSION|max clients reached/i.test(msg);
 }
 
 async function runPgWithRetry<R>(fn: (client: DbClient) => Promise<R>): Promise<R> {
