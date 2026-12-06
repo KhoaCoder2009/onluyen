@@ -79,6 +79,60 @@ interface ResultPayload {
   }[];
 }
 
+function formatAnswerLabel(
+  item: ResultPayload["reviewItems"][number],
+  raw: unknown,
+  isStudent: boolean
+): string {
+  if (raw === null || raw === undefined) return "(Bỏ trống)";
+
+  if (item.questionType === "SINGLE_CHOICE") {
+    let id = "";
+    if (typeof raw === "string") id = raw;
+    else if (typeof raw === "object" && raw !== null) {
+      const obj = raw as Record<string, unknown>;
+      id = String(obj.selectedOptionId ?? obj.optionId ?? "");
+    }
+    if (!id) return "(Bỏ trống)";
+    const opts = Array.isArray(item.options)
+      ? (item.options as { id?: string; label?: string; text?: string }[])
+      : [];
+    const matched = opts.find((o) => String(o.id ?? "").toLowerCase() === id.toLowerCase());
+    const letter = matched?.label || id.toUpperCase();
+    return matched?.text ? `${letter}. ${matched.text}` : letter;
+  }
+
+  if (item.questionType === "TRUE_FALSE") {
+    const map = isStudent
+      ? ((raw as { statements?: Record<string, boolean | null> })?.statements ?? {})
+      : (raw as Record<string, boolean>);
+    const keys = Object.keys(map).sort();
+    if (keys.length === 0) return "(Bỏ trống)";
+    return keys
+      .map((k) => {
+        const v = map[k];
+        return `${k}) ${v === true ? "Đúng" : v === false ? "Sai" : "—"}`;
+      })
+      .join(" | ");
+  }
+
+  if (item.questionType === "SHORT_ANSWER" || item.questionType === "ESSAY") {
+    if (isStudent) {
+      const txt = (raw as { text?: string })?.text?.trim();
+      return txt || "(Bỏ trống)";
+    }
+    if (typeof raw === "string") return raw;
+    if (Array.isArray(raw)) return raw.join(" hoặc ");
+    if (typeof raw === "object" && raw !== null) {
+      const obj = raw as Record<string, unknown>;
+      const list = obj.accepted ?? obj.acceptedAnswers;
+      if (Array.isArray(list)) return list.join(" hoặc ");
+    }
+  }
+
+  return typeof raw === "string" ? raw : JSON.stringify(raw);
+}
+
 export default function ExamResultPage({
   params,
 }: {
@@ -298,17 +352,17 @@ export default function ExamResultPage({
                 <div className="grid gap-3 sm:grid-cols-2 text-xs">
                   <div className="rounded-xl border border-[#ECE8F2] bg-[#F7F7FC] p-3.5">
                     <p className="font-bold text-[#55576A] mb-1">Câu trả lời của bạn:</p>
-                    <p className="font-mono-code text-[#303247] break-words">
-                      {item.studentAnswer ? JSON.stringify(item.studentAnswer) : "(Bỏ trống)"}
-                    </p>
+                    <div className="text-[#303247] break-words">
+                      <RichContent content={formatAnswerLabel(item, item.studentAnswer, true)} />
+                    </div>
                   </div>
 
                   {access.canSeeCorrectAnswer && item.correctAnswer !== undefined ? (
                     <div className="rounded-xl border border-[#BEEBD4] bg-[#DDF5E9]/70 p-3.5">
                       <p className="font-bold text-[#1F6E4C] mb-1">Đáp án chuẩn:</p>
-                      <p className="font-mono-code text-[#1F6E4C] break-words">
-                        {JSON.stringify(item.correctAnswer)}
-                      </p>
+                      <div className="font-medium text-[#1F6E4C] break-words">
+                        <RichContent content={formatAnswerLabel(item, item.correctAnswer, false)} />
+                      </div>
                     </div>
                   ) : null}
                 </div>

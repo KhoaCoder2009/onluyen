@@ -96,11 +96,21 @@ function matchesAcceptedValue(
 function getAcceptedList(correctAnswer: CorrectAnswer): string[] {
   if (typeof correctAnswer === "string") return [correctAnswer];
   if (Array.isArray(correctAnswer)) return correctAnswer.map(String);
-  if (correctAnswer && typeof correctAnswer === "object" && "accepted" in correctAnswer) {
-    const acc = (correctAnswer as { accepted?: string[] }).accepted;
-    return Array.isArray(acc) ? acc.map(String) : [];
+  if (correctAnswer && typeof correctAnswer === "object") {
+    const obj = correctAnswer as Record<string, unknown>;
+    const rawList = obj.accepted ?? obj.acceptedAnswers;
+    if (Array.isArray(rawList)) return rawList.map(String);
   }
   return [];
+}
+
+function getExpectedSingleOptionId(correctAnswer: CorrectAnswer): string {
+  if (typeof correctAnswer === "string") return correctAnswer.trim();
+  if (correctAnswer && typeof correctAnswer === "object" && !Array.isArray(correctAnswer)) {
+    const obj = correctAnswer as Record<string, unknown>;
+    if (typeof obj.optionId === "string") return obj.optionId.trim();
+  }
+  return "";
 }
 
 function hasStudentAnswered(q: SnapshotQuestion, answer: AnswerData | null | undefined): boolean {
@@ -183,9 +193,13 @@ export function gradeSingleQuestion(
 
   switch (q.questionType) {
     case "SINGLE_CHOICE": {
-      const selected = (answer as { selectedOptionId?: string | null }).selectedOptionId ?? "";
-      const expected = typeof q.correctAnswer === "string" ? q.correctAnswer : "";
-      const correct = Boolean(expected) && selected === expected;
+      const selected = String(
+        (answer as { selectedOptionId?: string | null }).selectedOptionId ?? ""
+      ).trim();
+      const expected = getExpectedSingleOptionId(q.correctAnswer);
+      const correct =
+        Boolean(expected) &&
+        (selected === expected || selected.toLowerCase() === expected.toLowerCase());
       return {
         questionId: q.questionId,
         questionType: q.questionType,
@@ -267,7 +281,9 @@ export function gradeSingleQuestion(
 
       let matched = 0;
       for (const k of keys) {
-        if (studentMap[k] === expectedMap[k]) {
+        const studentVal =
+          studentMap[k] ?? studentMap[k.toLowerCase()] ?? studentMap[k.toUpperCase()];
+        if (studentVal === expectedMap[k]) {
           matched++;
         }
       }
