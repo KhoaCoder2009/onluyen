@@ -74,7 +74,7 @@ export default function LoginPage() {
               type="text"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Nhập tài khoản (vd: admin, tdka)"
+              placeholder="Nhập tài khoản hoặc email"
               required
               autoComplete="username"
             />

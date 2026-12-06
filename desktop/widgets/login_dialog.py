@@ -65,7 +65,7 @@ class LoginDialog(QDialog):
         email_lbl = QLabel("Tài khoản / Email")
         email_lbl.setStyleSheet("font-size: 12.5px; font-weight: 700; color: #303247;")
         self.email_input = QLineEdit()
-        self.email_input.setPlaceholderText("Nhập tài khoản (vd: admin, tdka)")
+        self.email_input.setPlaceholderText("Nhập tài khoản hoặc email")
         self.email_input.setMinimumHeight(40)
         root.addWidget(email_lbl)
         root.addWidget(self.email_input)
