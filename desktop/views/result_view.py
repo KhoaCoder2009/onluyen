@@ -40,8 +40,8 @@ def _format_answer_summary(qtype: str, ans: Any, options: Any = None) -> str:
     if not isinstance(ans, dict):
         return str(ans)
 
-    if qtype == "SINGLE_CHOICE" and "selectedOptionId" in ans:
-        return str(ans["selectedOptionId"] or "Chưa chọn")
+    if qtype == "SINGLE_CHOICE" and ("selectedOptionId" in ans or "optionId" in ans):
+        return str(ans.get("selectedOptionId") or ans.get("optionId") or "Chưa chọn")
     if qtype == "MULTIPLE_CHOICE" and "selectedOptionIds" in ans:
         vals = ans.get("selectedOptionIds") or []
         return ", ".join(str(x) for x in vals) if vals else "Chưa chọn"
@@ -55,8 +55,9 @@ def _format_answer_summary(qtype: str, ans: Any, options: Any = None) -> str:
     if qtype in ("SHORT_ANSWER", "ESSAY"):
         if "text" in ans:
             return format_unicode_math(str(ans["text"] or ""))
-        if "accepted" in ans:
-            return ", ".join(format_unicode_math(str(x)) for x in ans["accepted"])
+        acc = ans.get("accepted") or ans.get("acceptedAnswers")
+        if isinstance(acc, list):
+            return ", ".join(format_unicode_math(str(x)) for x in acc)
     if qtype == "FILL_IN_BLANK":
         blanks = ans.get("blanks") if "blanks" in ans else ans
         if isinstance(blanks, dict):
@@ -83,6 +84,8 @@ class ResultView(QWidget):
         self.api_client = api_client
         self._session_id = ""
         self._loading = False
+        self._last_data: dict[str, Any] | None = None
+        self._filter_mode = "ALL"  # ALL | WRONG | CORRECT
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -138,6 +141,8 @@ class ResultView(QWidget):
 
         def _on_ok(data: dict[str, Any]) -> None:
             self._loading = False
+            self._last_data = data
+            self._filter_mode = "ALL"
             self._render(data)
 
         def _on_err(exc: Exception) -> None:
@@ -163,6 +168,11 @@ class ResultView(QWidget):
                 w.deleteLater()
             elif item.layout() is not None:
                 self._clear_layout(item.layout())
+
+    def _set_filter(self, mode: str) -> None:
+        self._filter_mode = mode
+        if self._last_data is not None:
+            self._render(self._last_data)
 
     def _render(self, data: dict[str, Any]) -> None:
         self._clear_layout(self.content_layout)
@@ -250,13 +260,61 @@ class ResultView(QWidget):
 
         self.content_layout.addWidget(hero)
 
-        # Detailed review
+        # Detailed review with wrong-answer filter
         if items:
-            sec_title = QLabel(f"Chi tiết từng câu ({len(items)} câu)")
-            sec_title.setObjectName("SectionTitle")
-            self.content_layout.addWidget(sec_title)
+            wrong_items = [
+                it for it in items if str(it.get("outcome") or "UNANSWERED") in ("INCORRECT", "PARTIAL", "UNANSWERED")
+            ]
+            correct_items = [
+                it for it in items if str(it.get("outcome") or "") == "CORRECT"
+            ]
+            if self._filter_mode == "WRONG":
+                visible_items = wrong_items
+            elif self._filter_mode == "CORRECT":
+                visible_items = correct_items
+            else:
+                visible_items = items
 
-            for idx, item in enumerate(items, start=1):
+            sec_row = QHBoxLayout()
+            sec_row.setSpacing(10)
+            sec_title = QLabel(f"Chi tiết từng câu ({len(visible_items)} / {len(items)} câu)")
+            sec_title.setObjectName("SectionTitle")
+            sec_row.addWidget(sec_title)
+            sec_row.addStretch(1)
+
+            for key, text in [
+                ("ALL", f"Tất cả ({len(items)})"),
+                ("WRONG", f"Câu sai & thiếu ({len(wrong_items)})"),
+                ("CORRECT", f"Câu đúng ({len(correct_items)})"),
+            ]:
+                btn = QPushButton(text)
+                btn.setCursor(Qt.CursorShape.PointingHandCursor)
+                active = self._filter_mode == key
+                if active:
+                    btn.setStyleSheet(
+                        "background:#8175D8;color:#FFFFFF;border:1px solid #6C5FC7;border-radius:12px;padding:6px 12px;font-size:12px;font-weight:700;"
+                    )
+                else:
+                    btn.setStyleSheet(
+                        "background:#FFFFFF;color:#55576A;border:1px solid #ECE8F2;border-radius:12px;padding:6px 12px;font-size:12px;font-weight:600;"
+                    )
+                btn.clicked.connect(lambda _c=False, m=key: self._set_filter(m))
+                sec_row.addWidget(btn)
+
+            self.content_layout.addLayout(sec_row)
+
+            if not visible_items:
+                empty_box = QFrame()
+                empty_box.setObjectName("HairlineCard")
+                eb = QVBoxLayout(empty_box)
+                eb.setContentsMargins(24, 20, 24, 20)
+                el = QLabel("Tuyệt vời! Không có câu nào thuộc bộ lọc này.")
+                el.setStyleSheet("font-size:13.5px;font-weight:600;color:#1F6E4C;")
+                eb.addWidget(el)
+                self.content_layout.addWidget(empty_box)
+
+            for item in visible_items:
+                idx = item.get("orderIndex") or (items.index(item) + 1)
                 qtype = str(item.get("questionType", ""))
                 outcome = str(item.get("outcome") or "UNANSWERED")
                 o_label, o_tone = _OUTCOME_META.get(outcome, ("Đã ghi nhận", "neutral"))
@@ -316,15 +374,18 @@ class ResultView(QWidget):
 
                 if item.get("explanation"):
                     exp_box = QFrame()
+                    is_wrong = outcome in ("INCORRECT", "PARTIAL", "UNANSWERED")
                     exp_box.setStyleSheet(
-                        "background:#FFFFFF;border:1px solid #E2E8F0;border-radius:8px;"
+                        "background:#F5F2FF;border:1px solid #DDD4FB;border-radius:10px;"
+                        if is_wrong
+                        else "background:#FFFFFF;border:1px solid #ECE8F2;border-radius:10px;"
                     )
                     el = QVBoxLayout(exp_box)
-                    el.setContentsMargins(12, 8, 12, 8)
+                    el.setContentsMargins(14, 10, 14, 10)
                     el.addWidget(
                         AutoHeightRichText(
-                            "<div style='font-family:Segoe UI,sans-serif;font-size:12.5px;color:#334155;'>"
-                            f"<b>Giải thích:</b> {format_plain_math(str(item['explanation']))}</div>"
+                            "<div style='font-family:Segoe UI,sans-serif;font-size:12.5px;color:#303247;'>"
+                            f"<b>Giải thích chi tiết:</b> {format_plain_math(str(item['explanation']))}</div>"
                         )
                     )
                     cl.addWidget(exp_box)

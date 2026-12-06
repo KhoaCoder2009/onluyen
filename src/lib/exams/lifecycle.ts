@@ -422,6 +422,10 @@ export async function startOrResumeExamSession(params: {
     const sessionId = newId();
     const startedAt = new Date(nowMs).toISOString();
     const expiresAt = new Date(expiresMs).toISOString();
+    const maxAttemptNumber = existingSessions.reduce(
+      (maxVal, s) => Math.max(maxVal, Number(s.attempt_number || 0)),
+      0
+    );
 
     await tx.execute(
       `INSERT INTO exam_sessions
@@ -431,7 +435,7 @@ export async function startOrResumeExamSession(params: {
         sessionId,
         exam.id,
         params.user.id,
-        attemptsUsed + 1,
+        maxAttemptNumber + 1,
         startedAt,
         expiresAt,
         startedAt,

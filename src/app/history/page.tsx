@@ -2,9 +2,11 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { History } from "lucide-react";
+import { History, Trash2 } from "lucide-react";
 import { StudentShell } from "@/components/layout/StudentShell";
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/Modal";
+import { useToast } from "@/components/ui/Toast";
 import {
   Badge,
   EmptyState,
@@ -33,21 +35,43 @@ interface HistoryItem {
 }
 
 export default function HistoryPage() {
+  const toast = useToast();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deleteTarget, setDeleteTarget] = useState<HistoryItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const loadHistory = async () => {
+    const [me, h] = await Promise.all([
+      fetch("/api/auth/me").then((r) => (r.ok ? r.json() : { user: null })),
+      fetch("/api/history?fresh=1").then((r) => (r.ok ? r.json() : { history: [] })),
+    ]);
+    setUser(me.user ?? null);
+    setHistory(h.history || []);
+  };
 
   useEffect(() => {
-    Promise.all([
-      fetch("/api/auth/me").then((r) => (r.ok ? r.json() : { user: null })),
-      fetch("/api/history").then((r) => (r.ok ? r.json() : { history: [] })),
-    ])
-      .then(([me, h]) => {
-        setUser(me.user ?? null);
-        setHistory(h.history || []);
-      })
-      .finally(() => setLoading(false));
+    loadHistory().finally(() => setLoading(false));
   }, []);
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/sessions/${deleteTarget.sessionId}`, { method: "DELETE" });
+      if (res.ok) {
+        toast.success("Đã xóa bài làm", `Đã hoàn lại 1 lượt thi cho "${deleteTarget.examTitle}".`);
+        setDeleteTarget(null);
+        await loadHistory();
+      } else {
+        const d = await res.json().catch(() => ({}));
+        toast.error("Không thể xóa bài làm", d.error);
+      }
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   return (
     <StudentShell user={user} pageTitle="Lịch sử làm bài">
@@ -127,17 +151,29 @@ export default function HistoryPage() {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    {h.sessionStatus === "IN_PROGRESS" ? (
-                      <Link href={`/exam/${h.sessionId}`}>
-                        <Button size="sm">Vào tiếp</Button>
-                      </Link>
-                    ) : (
-                      <Link href={`/exam/${h.sessionId}/result`}>
-                        <Button variant="outline" size="sm">
-                          Xem kết quả
-                        </Button>
-                      </Link>
-                    )}
+                    <div className="inline-flex items-center justify-end gap-2">
+                      {h.sessionStatus === "IN_PROGRESS" ? (
+                        <Link href={`/exam/${h.sessionId}`}>
+                          <Button size="sm">Vào tiếp</Button>
+                        </Link>
+                      ) : (
+                        <Link href={`/exam/${h.sessionId}/result`}>
+                          <Button variant="outline" size="sm">
+                            Xem kết quả
+                          </Button>
+                        </Link>
+                      )}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-[#9E2F5A] hover:bg-[#FFE1EC] hover:text-[#9E2F5A]"
+                        onClick={() => setDeleteTarget(h)}
+                        aria-label="Xóa bài làm"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Xóa
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
@@ -145,6 +181,16 @@ export default function HistoryPage() {
           </Table>
         )}
       </div>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDelete}
+        loading={deleting}
+        title="Xóa bài làm này?"
+        description={`Bài làm "${deleteTarget?.examTitle}" (Lần thi #${deleteTarget?.attemptNumber}) sẽ bị xóa vĩnh viễn và hệ thống sẽ hoàn lại 1 lượt thi cho bạn.`}
+        confirmLabel="Xóa bài làm"
+      />
     </StudentShell>
   );
 }

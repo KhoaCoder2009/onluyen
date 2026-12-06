@@ -114,8 +114,16 @@ export function ExamCard({ exam }: { exam: ExamCardItem }) {
             {exam.totalPoints} điểm
           </span>
           {exam.attemptLimit !== undefined ? (
-            <span>
-              Đã dùng {attemptsUsed}/{attemptLimit} lượt
+            <span
+              className={
+                attemptsUsed >= attemptLimit
+                  ? "font-semibold text-[#9E2F5A]"
+                  : "font-semibold text-[#5346A8]"
+              }
+            >
+              {attemptsUsed >= attemptLimit
+                ? `Hết lượt (${attemptsUsed}/${attemptLimit})`
+                : `Lượt làm: ${attemptsUsed}/${attemptLimit} (Còn ${Math.max(0, attemptLimit - attemptsUsed)})`}
             </span>
           ) : null}
           {exam.examEndAt ? (

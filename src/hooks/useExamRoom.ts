@@ -21,6 +21,7 @@ interface SessionPayload {
     examTitle: string;
     subjectName: string;
     attemptNumber: number;
+    attemptLimit?: number;
     startedAt: string;
     expiresAt: string;
     submittedAt: string | null;

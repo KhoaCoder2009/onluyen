@@ -180,8 +180,12 @@ export default function ExamRoomPage({
               <h1 className="truncate text-sm font-bold text-[#303247]">
                 {sessionInfo.examTitle}
               </h1>
-              <p className="truncate text-xs text-[#6E7085]">
-                {sessionInfo.subjectName} · Thí sinh: {studentName}
+              <p className="truncate text-xs text-[#6E7085] tabular-nums">
+                {sessionInfo.subjectName} · Thí sinh: {studentName} · Lượt làm:{" "}
+                <span className="font-semibold text-[#5346A8]">
+                  #{sessionInfo.attemptNumber}
+                  {sessionInfo.attemptLimit ? `/${sessionInfo.attemptLimit}` : ""}
+                </span>
               </p>
             </div>
           </div>

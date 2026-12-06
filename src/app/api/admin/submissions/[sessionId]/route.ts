@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/guards";
-import { parseJson, query, queryOne } from "@/lib/db";
+import { invalidateCachePrefixes } from "@/lib/cache";
+import { parseJson, query, queryOne, withTransaction } from "@/lib/db";
+import { logAuditEvent } from "@/lib/audit";
 import type { AnswerData, QuestionBreakdownItem, SnapshotQuestion } from "@/lib/types";
 
 export async function GET(
@@ -108,4 +110,51 @@ export async function GET(
       metadata: parseJson(e.metadata, null),
     })),
   });
+}
+
+export async function DELETE(
+  _request: Request,
+  context: { params: Promise<{ sessionId: string }> }
+) {
+  const auth = await requireAdmin();
+  if (auth.error) return auth.error;
+
+  const { sessionId } = await context.params;
+  const existing = await queryOne<{
+    id: string;
+    exam_id: string;
+    student_id: string;
+    attempt_number: number;
+  }>(
+    `SELECT id, exam_id, student_id, attempt_number FROM exam_sessions WHERE id = $1`,
+    [sessionId]
+  );
+
+  if (!existing) {
+    return NextResponse.json({ error: "Không tìm thấy bài làm." }, { status: 404 });
+  }
+
+  await withTransaction(async (tx) => {
+    await tx.execute(`DELETE FROM answers WHERE session_id = $1`, [sessionId]);
+    await tx.execute(`DELETE FROM manual_grades WHERE session_id = $1`, [sessionId]);
+    await tx.execute(`DELETE FROM exam_events WHERE session_id = $1`, [sessionId]);
+    await tx.execute(`DELETE FROM results WHERE session_id = $1`, [sessionId]);
+    await tx.execute(`DELETE FROM exam_sessions WHERE id = $1`, [sessionId]);
+  });
+
+  await logAuditEvent({
+    actorId: auth.user.id,
+    action: "SUBMISSION_DELETED",
+    entityType: "exam_session",
+    entityId: sessionId,
+    metadata: {
+      examId: existing.exam_id,
+      studentId: existing.student_id,
+      attemptNumber: existing.attempt_number,
+    },
+  });
+
+  invalidateCachePrefixes(["history:", "subject_detail:", "exam_detail:", "user_sessions:"]);
+
+  return NextResponse.json({ deleted: true, sessionId });
 }

@@ -14,11 +14,13 @@ import {
   Play,
   ShieldAlert,
   Ticket,
+  Trash2,
 } from "lucide-react";
 import { StudentShell } from "@/components/layout/StudentShell";
 import { SubjectEmblem } from "@/components/shared/SubjectArtwork";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormFields";
+import { ConfirmDialog } from "@/components/ui/Modal";
 import { Badge, Card, Skeleton } from "@/components/ui/Surface";
 import { useToast } from "@/components/ui/Toast";
 import { getSubjectMeta } from "@/lib/subjects-meta";
@@ -55,6 +57,17 @@ interface ExamDetailPayload {
     reason: string | null;
     requiresAccessCode: boolean;
   };
+  myAttempts?: {
+    sessionId: string;
+    attemptNumber: number;
+    status: string;
+    startedAt: string;
+    submittedAt: string | null;
+    totalScore: number | null;
+    maxScore: number | null;
+    gradingStatus: string | null;
+    canViewResult: boolean;
+  }[];
 }
 
 const REVIEW_POLICY_LABELS: Record<string, string> = {
@@ -75,18 +88,39 @@ function ExamDetailContent({ examId }: { examId: string }) {
   const [acknowledged, setAcknowledged] = useState(false);
   const [accessCode, setAccessCode] = useState(searchParams.get("code") || "");
   const [starting, setStarting] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{ sessionId: string; attemptNumber: number } | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const loadDetail = async () => {
+    const [me, detail] = await Promise.all([
+      fetch("/api/auth/me").then((r) => (r.ok ? r.json() : { user: null })),
+      fetch(`/api/exams/${examId}?fresh=1`).then((r) => r.json()),
+    ]);
+    setUser(me.user ?? null);
+    if (detail.exam) setData(detail);
+  };
 
   useEffect(() => {
-    Promise.all([
-      fetch("/api/auth/me").then((r) => (r.ok ? r.json() : { user: null })),
-      fetch(`/api/exams/${examId}`).then((r) => r.json()),
-    ])
-      .then(([me, detail]) => {
-        setUser(me.user ?? null);
-        if (detail.exam) setData(detail);
-      })
-      .finally(() => setLoading(false));
+    loadDetail().finally(() => setLoading(false));
   }, [examId]);
+
+  const handleDeleteAttempt = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/sessions/${deleteTarget.sessionId}`, { method: "DELETE" });
+      if (res.ok) {
+        toast.success(`Đã xóa lượt làm #${deleteTarget.attemptNumber} và hoàn lại 1 lượt thi.`);
+        setDeleteTarget(null);
+        await loadDetail();
+      } else {
+        const out = await res.json().catch(() => ({}));
+        toast.error("Không thể xóa bài làm", out.error);
+      }
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const handleStart = async () => {
     if (!acknowledged && !data?.eligibility.activeSessionId) {
@@ -232,10 +266,15 @@ function ExamDetailContent({ examId }: { examId: string }) {
 
                 <div className="rounded-2xl border border-[#FBD1BE] bg-[#FFE5D9]/65 p-3.5">
                   <p className="text-xs font-semibold text-[#9A4624] flex items-center gap-1.5">
-                    <Ticket className="h-3.5 w-3.5" /> Lượt đã dùng
+                    <Ticket className="h-3.5 w-3.5" /> Lượt làm bài
                   </p>
                   <p className="mt-1.5 text-lg font-bold text-[#303247] tabular-nums">
                     {data.eligibility.attemptsUsed} / {data.exam.attemptLimit}
+                  </p>
+                  <p className="mt-0.5 text-[11px] font-semibold text-[#9A4624]">
+                    {data.eligibility.attemptsRemaining > 0
+                      ? `Còn ${data.eligibility.attemptsRemaining} lượt`
+                      : "Đã hết lượt làm"}
                   </p>
                 </div>
               </div>
@@ -323,7 +362,7 @@ function ExamDetailContent({ examId }: { examId: string }) {
                     loading={starting}
                   >
                     <CheckSquare className="h-4 w-4" />
-                    Bắt đầu làm bài
+                    Bắt đầu làm bài (Lượt {data.eligibility.attemptsUsed + 1}/{data.exam.attemptLimit})
                   </Button>
                 </div>
               ) : (
@@ -331,10 +370,90 @@ function ExamDetailContent({ examId }: { examId: string }) {
                   {data.eligibility.reason || "Bạn không đủ điều kiện tham gia kỳ thi này."}
                 </div>
               )}
+
+              {user && data.myAttempts && data.myAttempts.length > 0 ? (
+                <div className="space-y-3 border-t border-[#ECE8F2] pt-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-base font-bold text-[#303247]">
+                      Các lượt làm của bạn ở đề này ({data.myAttempts.length}/{data.exam.attemptLimit} lượt)
+                    </h2>
+                    <span className="text-xs font-semibold text-[#5346A8] tabular-nums">
+                      Còn lại: {data.eligibility.attemptsRemaining} lượt
+                    </span>
+                  </div>
+                  <div className="space-y-2.5">
+                    {data.myAttempts.map((att) => (
+                      <div
+                        key={att.sessionId}
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#ECE8F2] bg-[#F7F7FC] px-4 py-3 text-sm"
+                      >
+                        <div className="space-y-0.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-bold text-[#303247] tabular-nums">
+                              Lượt #{att.attemptNumber}
+                            </span>
+                            <Badge tone={att.status === "IN_PROGRESS" ? "sky" : "mint"}>
+                              {att.status === "IN_PROGRESS" ? "Đang làm bài" : "Đã nộp bài"}
+                            </Badge>
+                            {att.canViewResult && att.totalScore !== null ? (
+                              <span className="rounded-full bg-[#E9E2FF] px-2.5 py-0.5 text-xs font-bold text-[#5346A8] tabular-nums">
+                                {att.totalScore.toFixed(2)}/{att.maxScore} điểm
+                              </span>
+                            ) : null}
+                          </div>
+                          <p className="text-xs text-[#6E7085]">
+                            {att.submittedAt
+                              ? `Nộp lúc ${formatDateTimeVi(att.submittedAt)}`
+                              : `Bắt đầu lúc ${formatDateTimeVi(att.startedAt)}`}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          {att.status === "IN_PROGRESS" ? (
+                            <Link href={`/exam/${att.sessionId}`}>
+                              <Button size="sm">Vào tiếp</Button>
+                            </Link>
+                          ) : (
+                            <Link href={`/exam/${att.sessionId}/result`}>
+                              <Button variant="outline" size="sm">
+                                Xem kết quả
+                              </Button>
+                            </Link>
+                          )}
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-[#9E2F5A] hover:bg-[#FFE1EC] hover:text-[#9E2F5A]"
+                            onClick={() =>
+                              setDeleteTarget({
+                                sessionId: att.sessionId,
+                                attemptNumber: att.attemptNumber,
+                              })
+                            }
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            Xóa lượt
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
             </div>
           </Card>
         )}
       </div>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDeleteAttempt}
+        loading={deleting}
+        title="Xóa lượt làm bài này?"
+        description={`Bạn muốn xóa bài làm Lượt #${deleteTarget?.attemptNumber}? Toàn bộ đáp án và điểm của lượt này sẽ bị xóa và bạn được hoàn lại 1 lượt thi cho đề này.`}
+        confirmLabel="Xóa lượt làm"
+      />
     </StudentShell>
   );
 }

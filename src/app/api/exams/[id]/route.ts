@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getOrLoad, isFreshRequest } from "@/lib/cache";
-import { queryOne } from "@/lib/db";
-import { checkStudentExamEligibility, type ExamRow } from "@/lib/exams/lifecycle";
+import { query, queryOne, toBool } from "@/lib/db";
+import { checkStudentExamEligibility, computeEffectiveExamStatus, type ExamRow } from "@/lib/exams/lifecycle";
+import { canStudentViewResultScore } from "@/lib/security/sanitizer";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +44,55 @@ export async function GET(
     return NextResponse.json({ error: "Không tìm thấy đề thi." }, { status: 404 });
   }
 
-  const eligibility = await checkStudentExamEligibility(exam, user, null);
+  const [eligibility, rawAttempts] = await Promise.all([
+    checkStudentExamEligibility(exam, user, null),
+    user
+      ? query<{
+          session_id: string;
+          attempt_number: number;
+          status: string;
+          started_at: string;
+          submitted_at: string | null;
+          total_score: number | null;
+          max_score: number | null;
+          grading_status: string | null;
+          is_published: unknown;
+        }>(
+          `SELECT es.id AS session_id, es.attempt_number, es.status, es.started_at, es.submitted_at,
+                  r.total_score, r.max_score, r.grading_status, r.is_published
+           FROM exam_sessions es
+           LEFT JOIN results r ON r.session_id = es.id
+           WHERE es.exam_id = $1 AND es.student_id = $2
+           ORDER BY es.attempt_number DESC`,
+          [exam.id, user.id]
+        )
+      : Promise.resolve([]),
+  ]);
+
+  const effectiveExamStatus = computeEffectiveExamStatus(exam);
+  const myAttempts = rawAttempts.map((a) => {
+    const canView =
+      a.total_score !== null &&
+      canStudentViewResultScore({
+        resultPolicy: exam.result_policy,
+        gradingStatus: a.grading_status || "AUTO_GRADED",
+        isPublished: a.is_published !== undefined ? toBool(a.is_published) : true,
+        examEndAt: exam.exam_end_at,
+        examStatus: effectiveExamStatus,
+      }).allowed;
+
+    return {
+      sessionId: a.session_id,
+      attemptNumber: Number(a.attempt_number),
+      status: a.status,
+      startedAt: a.started_at,
+      submittedAt: a.submitted_at,
+      totalScore: canView ? Number(a.total_score) : null,
+      maxScore: canView ? Number(a.max_score) : null,
+      gradingStatus: a.grading_status,
+      canViewResult: canView,
+    };
+  });
 
   return NextResponse.json({
     exam: {
@@ -68,5 +117,6 @@ export async function GET(
       questionCount: Number(exam.question_count ?? 0),
     },
     eligibility,
+    myAttempts,
   });
 }

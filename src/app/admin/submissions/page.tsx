@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { ClipboardCheck, Eye, RefreshCw } from "lucide-react";
+import { ClipboardCheck, Eye, RefreshCw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/FormFields";
-import { Modal } from "@/components/ui/Modal";
+import { ConfirmDialog, Modal } from "@/components/ui/Modal";
 import { Badge, Card, EmptyState, Skeleton } from "@/components/ui/Surface";
 import { useToast } from "@/components/ui/Toast";
 import { formatDateTimeVi } from "@/lib/utils";
@@ -63,6 +63,8 @@ export default function AdminSubmissionsPage() {
   const [gradingFilter, setGradingFilter] = useState("");
   const [detail, setDetail] = useState<SubmissionDetail | null>(null);
   const [regrading, setRegrading] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; label: string } | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -100,6 +102,27 @@ export default function AdminSubmissionsPage() {
       }
     } finally {
       setRegrading(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/admin/submissions/${deleteTarget.id}`, { method: "DELETE" });
+      if (res.ok) {
+        toast.success("Đã xóa bài làm và hoàn lại 1 lượt thi cho học sinh");
+        if (detail?.session.id === deleteTarget.id) {
+          setDetail(null);
+        }
+        setDeleteTarget(null);
+        await loadData();
+      } else {
+        const d = await res.json().catch(() => ({}));
+        toast.error("Xóa bài làm thất bại", d.error);
+      }
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -181,9 +204,25 @@ export default function AdminSubmissionsPage() {
                       </Badge>
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <Button variant="outline" size="sm" onClick={() => openDetail(r.session_id)}>
-                        <Eye className="h-3.5 w-3.5" /> Xem
-                      </Button>
+                      <div className="inline-flex items-center gap-1.5">
+                        <Button variant="outline" size="sm" onClick={() => openDetail(r.session_id)}>
+                          <Eye className="h-3.5 w-3.5" /> Xem
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-[#9E2F5A] hover:bg-[#FFE1EC] hover:text-[#9E2F5A]"
+                          onClick={() =>
+                            setDeleteTarget({
+                              id: r.session_id,
+                              label: `${r.student_name} — ${r.exam_title} (Lần #${r.attempt_number})`,
+                            })
+                          }
+                          aria-label="Xóa bài làm"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" /> Xóa
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -200,10 +239,23 @@ export default function AdminSubmissionsPage() {
         maxWidth="max-w-3xl"
         footer={
           detail ? (
-            <div className="flex w-full items-center justify-between">
-              <Button variant="outline" onClick={() => handleRegrade(detail.session.id)} loading={regrading}>
-                <RefreshCw className="h-4 w-4" /> Chấm lại tự động
-              </Button>
+            <div className="flex w-full flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Button variant="outline" onClick={() => handleRegrade(detail.session.id)} loading={regrading}>
+                  <RefreshCw className="h-4 w-4" /> Chấm lại tự động
+                </Button>
+                <Button
+                  variant="danger"
+                  onClick={() =>
+                    setDeleteTarget({
+                      id: detail.session.id,
+                      label: `${detail.session.studentName} — ${detail.session.examTitle}`,
+                    })
+                  }
+                >
+                  <Trash2 className="h-4 w-4" /> Xóa bài làm
+                </Button>
+              </div>
               <Button onClick={() => setDetail(null)}>Đóng</Button>
             </div>
           ) : null
@@ -270,6 +322,16 @@ export default function AdminSubmissionsPage() {
           </div>
         ) : null}
       </Modal>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDelete}
+        loading={deleting}
+        title="Xác nhận xóa bài làm"
+        description={`Bạn có chắc muốn xóa bài làm "${deleteTarget?.label}"? Toàn bộ đáp án, điểm số và nhật ký của lượt làm này sẽ bị xóa và học sinh được hoàn lại 1 lượt thi.`}
+        confirmLabel="Xóa bài làm"
+      />
     </div>
   );
 }
