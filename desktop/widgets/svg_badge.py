@@ -17,12 +17,12 @@ from desktop.theme import BRAND_ICON_SVG, get_subject_palette, render_svg_pixmap
 
 
 _PILL_STYLES: dict[str, tuple[str, str, str]] = {
-    "neutral": ("#F4ECE0", "#DFD2BE", "#4A3E35"),
-    "emerald": ("#DCFCE7", "#86EFAC", "#047857"),
-    "sky": ("#E0F2FE", "#93C5FD", "#0369A1"),
-    "warning": ("#FEF3C7", "#FCD34D", "#B45309"),
-    "danger": ("#FFE4E6", "#FDA4AF", "#BE123C"),
-    "brand": ("#FFE8E0", "#FDBA74", "#C2410C"),
+    "neutral": ("#F3F2F8", "#E6E3F0", "#55576A"),
+    "emerald": ("#DDF5E9", "#BEEBD4", "#1F6E4C"),
+    "sky": ("#DDEEFF", "#C5E0FA", "#1F5B94"),
+    "warning": ("#FFF1C9", "#F6E0A2", "#83580D"),
+    "danger": ("#FFE1EC", "#F8C6D8", "#9E2F5A"),
+    "brand": ("#E9E2FF", "#DDD4FB", "#5346A8"),
 }
 
 
@@ -47,8 +47,7 @@ def make_subject_icon_box(icon_key: str, *, box_size: int = 44, icon_size: int =
     box = QFrame()
     box.setFixedSize(box_size, box_size)
     box.setStyleSheet(
-        f"background-color: {pal['bg']}; border: 2px solid {pal['border']}; "
-        f"border-bottom: 3px solid {pal['bottom']}; border-radius: 13px;"
+        f"background-color: {pal['bg']}; border: 1.5px solid {pal['border']}; border-radius: 14px;"
     )
     layout = QVBoxLayout(box)
     layout.setContentsMargins(0, 0, 0, 0)
@@ -204,9 +203,9 @@ def make_brand_lockup(
     top_row.setSpacing(5)
 
     wordmark = QLabel(
-        f"<span style='font-size:{title_px}px;font-weight:900;letter-spacing:-0.2px;'>"
-        "<span style='color:#2E241E;'>Exam</span>"
-        "<span style='color:#F05252;'>Hub</span></span>"
+        f"<span style='font-size:{title_px}px;font-weight:800;letter-spacing:-0.3px;'>"
+        "<span style='color:#303247;'>EXAM</span>"
+        "<span style='color:#8175D8;'>HUB</span></span>"
     )
     wordmark.setTextFormat(Qt.TextFormat.RichText)
     wordmark.setStyleSheet("border: none; background: transparent;")
@@ -214,7 +213,7 @@ def make_brand_lockup(
 
     studio_pill = QLabel("STUDIO")
     studio_pill.setStyleSheet(
-        "background-color: #FEF3C7; border: 1.5px solid #FCD34D; color: #B45309; "
+        "background-color: #E9E2FF; border: 1px solid #DDD4FB; color: #5346A8; "
         "border-radius: 7px; padding: 1px 6px; font-size: 9px; font-weight: 800; letter-spacing: 0.6px;"
     )
     top_row.addWidget(studio_pill, alignment=Qt.AlignmentFlag.AlignVCenter)
@@ -223,7 +222,7 @@ def make_brand_lockup(
 
     sub_lbl = QLabel(subtitle)
     sub_lbl.setStyleSheet(
-        "font-size: 11px; font-weight: 600; color: #7D6D60; border: none; background: transparent;"
+        "font-size: 11px; font-weight: 600; color: #6E7085; border: none; background: transparent;"
     )
     col.addWidget(sub_lbl)
 

@@ -34,7 +34,7 @@ class LoginDialog(QDialog):
         self.setWindowIcon(create_brand_icon())
         self.setModal(True)
         self.setFixedWidth(430)
-        self.setStyleSheet("QDialog { background-color: #FFFBF2; }")
+        self.setStyleSheet("QDialog { background-color: #FFF9F5; }")
 
         root = QVBoxLayout(self)
         root.setContentsMargins(28, 24, 28, 24)
@@ -56,14 +56,14 @@ class LoginDialog(QDialog):
         eb_layout.setContentsMargins(12, 9, 12, 9)
         self.error_label = QLabel("")
         self.error_label.setWordWrap(True)
-        self.error_label.setStyleSheet("color: #BE123C; font-size: 12.5px; font-weight: 600;")
+        self.error_label.setStyleSheet("color: #9E2F5A; font-size: 12.5px; font-weight: 600;")
         eb_layout.addWidget(self.error_label)
         self.error_banner.hide()
         root.addWidget(self.error_banner)
 
         # Account / Email field
         email_lbl = QLabel("Tài khoản / Email")
-        email_lbl.setStyleSheet("font-size: 12.5px; font-weight: 700; color: #4A3E35;")
+        email_lbl.setStyleSheet("font-size: 12.5px; font-weight: 700; color: #303247;")
         self.email_input = QLineEdit()
         self.email_input.setPlaceholderText("Nhập tài khoản (vd: admin, tdka)")
         self.email_input.setMinimumHeight(40)
@@ -72,7 +72,7 @@ class LoginDialog(QDialog):
 
         # Password field + toggle visibility
         pw_lbl = QLabel("Mật khẩu")
-        pw_lbl.setStyleSheet("font-size: 12.5px; font-weight: 700; color: #4A3E35;")
+        pw_lbl.setStyleSheet("font-size: 12.5px; font-weight: 700; color: #303247;")
         root.addWidget(pw_lbl)
 
         pw_row = QHBoxLayout()

@@ -50,6 +50,15 @@ function renderInlineFormatting(text: string): string {
     return `\u0000MATH${idx}\u0000`;
   });
 
+  // Safe inline images for local /uploads/ assets (e.g. equation images)
+  work = work.replace(/!\[([^\]]*)\]\((\/uploads\/[a-zA-Z0-9_./-]+)\)/g, (_, alt, url) => {
+    const idx = tokens.length;
+    tokens.push(
+      `<img src="${url}" alt="${escapeHtml(alt)}" class="inline-block max-h-16 align-middle mx-0.5 rounded" />`
+    );
+    return `\u0000IMG${idx}\u0000`;
+  });
+
   // Escape remaining raw HTML
   work = escapeHtml(work);
 
@@ -59,7 +68,7 @@ function renderInlineFormatting(text: string): string {
   work = work.replace(/\n/g, "<br/>");
 
   // Restore tokens
-  work = work.replace(/\u0000(?:CODE|MATH)(\d+)\u0000/g, (_, i) => tokens[Number(i)] ?? "");
+  work = work.replace(/\u0000(?:CODE|MATH|IMG)(\d+)\u0000/g, (_, i) => tokens[Number(i)] ?? "");
   return work;
 }
 

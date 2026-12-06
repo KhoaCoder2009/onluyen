@@ -212,11 +212,11 @@ class ResultView(QWidget):
             sb.setSpacing(2)
             s_lbl = QLabel("Tổng điểm đạt được")
             s_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            s_lbl.setStyleSheet("font-size:11px;font-weight:700;color:#7D6D60;")
+            s_lbl.setStyleSheet("font-size:11px;font-weight:700;color:#6E7085;")
             val = QLabel(f"{score.get('totalScore', 0)} / {score.get('maxScore', 0)}")
             val.setAlignment(Qt.AlignmentFlag.AlignCenter)
             val.setStyleSheet(
-                "font-family:Consolas,monospace;font-size:26px;font-weight:800;color:#F05252;"
+                "font-family:Consolas,monospace;font-size:26px;font-weight:800;color:#8175D8;"
             )
             sb.addWidget(s_lbl)
             sb.addWidget(val)
@@ -244,7 +244,7 @@ class ResultView(QWidget):
             nl.setContentsMargins(14, 10, 14, 10)
             msg_l = QLabel(str(access["blockedReason"]))
             msg_l.setWordWrap(True)
-            msg_l.setStyleSheet("color:#B45309;font-size:13px;font-weight:600;")
+            msg_l.setStyleSheet("color:#83580D;font-size:13px;font-weight:600;")
             nl.addWidget(msg_l)
             hl.addWidget(notice)
 
@@ -303,7 +303,7 @@ class ResultView(QWidget):
                     cor_txt = _format_answer_summary(qtype, item.get("correctAnswer"), item.get("options"))
                     cor_l = QLabel(f"Đáp án đúng: {cor_txt}")
                     cor_l.setWordWrap(True)
-                    cor_l.setStyleSheet("font-size:12.5px;color:#047857;font-weight:700;")
+                    cor_l.setStyleSheet("font-size:12.5px;color:#1F6E4C;font-weight:700;")
                     ap.addWidget(cor_l)
 
                 if item.get("manualFeedback"):

@@ -13,21 +13,21 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = "primary", size = "md", loading = false, disabled, children, ...props }, ref) => {
     const base =
-      "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[var(--ease-out)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[var(--brand-primary)] disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] cursor-pointer select-none whitespace-nowrap";
+      "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[var(--ease-out)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[var(--brand-primary)] disabled:pointer-events-none disabled:opacity-50 active:translate-y-[1px] cursor-pointer select-none whitespace-nowrap";
 
     const variants: Record<NonNullable<ButtonProps["variant"]>, string> = {
       primary:
-        "bg-[var(--brand-primary)] text-white hover:bg-[var(--brand-primary-hover)] shadow-[0_6px_16px_-6px_rgba(129,117,216,0.55)]",
+        "bg-[var(--brand-primary)] text-white border border-[#6C5FC7] border-b-[3px] border-b-[#574AB4] hover:bg-[var(--brand-primary-hover)] active:border-b",
       secondary:
-        "bg-[#E9E2FF] text-[#5346A8] border border-[#DDD4FB] hover:bg-[#DFD5FF]",
+        "bg-[#E9E2FF] text-[#5346A8] border border-[#DDD4FB] border-b-[3px] border-b-[#C9B9FA] hover:bg-[#DFD5FF] active:border-b",
       outline:
-        "border border-[#ECE8F2] bg-white text-[#303247] hover:bg-[#F7F7FC] hover:border-[#DCD5EA] shadow-[var(--shadow-soft-xs)]",
+        "border border-[#ECE8F2] border-b-[2px] border-b-[#DCD5EA] bg-white text-[#303247] hover:bg-[#F7F7FC] hover:border-[#DCD5EA] active:border-b",
       ghost:
         "text-[#55576A] hover:bg-[#F7F7FC] hover:text-[#303247]",
       danger:
-        "bg-[#E97880] text-white hover:bg-[#DC646D] shadow-[0_6px_16px_-6px_rgba(233,120,128,0.55)]",
+        "bg-[#E97880] text-white border border-[#D8626B] border-b-[3px] border-b-[#BE4D56] hover:bg-[#DC646D] active:border-b",
       success:
-        "bg-[#56B98C] text-white hover:bg-[#44A67A] shadow-[0_6px_16px_-6px_rgba(86,185,140,0.5)]",
+        "bg-[#56B98C] text-white border border-[#44A67A] border-b-[3px] border-b-[#348B64] hover:bg-[#44A67A] active:border-b",
     };
 
     const sizes: Record<NonNullable<ButtonProps["size"]>, string> = {

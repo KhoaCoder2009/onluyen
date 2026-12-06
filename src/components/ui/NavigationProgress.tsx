@@ -75,11 +75,10 @@ export function NavigationProgress() {
       style={{ opacity: visible ? 1 : 0, transition: "opacity 200ms ease-out" }}
     >
       <div
-        className="h-full rounded-r-full bg-[var(--brand-primary)]"
+        className="h-full w-full origin-left rounded-r-full bg-[var(--brand-primary)]"
         style={{
-          width: `${progress}%`,
-          transition: "width 220ms cubic-bezier(0.23, 1, 0.32, 1)",
-          boxShadow: "0 0 10px rgba(129,117,216,0.55)",
+          transform: `scaleX(${progress / 100})`,
+          transition: "transform 200ms cubic-bezier(0.23, 1, 0.32, 1)",
         }}
       />
     </div>

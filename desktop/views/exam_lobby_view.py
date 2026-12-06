@@ -97,8 +97,8 @@ class ExamLobbyView(QWidget):
         self.spec_labels: dict[str, QLabel] = {}
         spec_defs = [
             ("duration", "Thời gian làm bài", "#EFF8FF", "#BAE6FD", "#0369A1"),
-            ("questions", "Số câu hỏi", "#ECFDF5", "#A7F3D0", "#047857"),
-            ("points", "Tổng điểm", "#FFFBEB", "#FDE68A", "#B45309"),
+            ("questions", "Số câu hỏi", "#ECFDF5", "#A7F3D0", "#1F6E4C"),
+            ("points", "Tổng điểm", "#FFFBEB", "#FDE68A", "#83580D"),
             ("attempts", "Lượt thi còn lại", "#FFF4ED", "#FED7AA", "#C2410C"),
         ]
         for idx, (k, caption, bg, bdr, cap_fg) in enumerate(spec_defs):
@@ -113,7 +113,7 @@ class ExamLobbyView(QWidget):
             cap = QLabel(caption)
             cap.setStyleSheet(f"font-size: 11px; color: {cap_fg}; font-weight: 700; border: none;")
             val = QLabel("—")
-            val.setStyleSheet("font-size: 16px; font-weight: 800; color: #2E241E; border: none;")
+            val.setStyleSheet("font-size: 16px; font-weight: 800; color: #303247; border: none;")
             cl.addWidget(cap)
             cl.addWidget(val)
             self.spec_labels[k] = val
@@ -134,7 +134,7 @@ class ExamLobbyView(QWidget):
 
         self.policy_label = QLabel("")
         self.policy_label.setWordWrap(True)
-        self.policy_label.setStyleSheet("font-size: 12.5px; color: #5E4F44; line-height: 1.5;")
+        self.policy_label.setStyleSheet("font-size: 12.5px; color: #55576A; line-height: 1.5;")
         rc.addWidget(self.policy_label)
 
         rules_box = QFrame()
@@ -271,10 +271,10 @@ class ExamLobbyView(QWidget):
     ) -> None:
         if kind == "success":
             self.notice_banner.setObjectName("SuccessBanner")
-            self.notice_label.setStyleSheet("font-size: 13px; font-weight: 600; color: #047857;")
+            self.notice_label.setStyleSheet("font-size: 13px; font-weight: 600; color: #1F6E4C;")
         elif kind == "warning":
             self.notice_banner.setObjectName("WarningBanner")
-            self.notice_label.setStyleSheet("font-size: 13px; font-weight: 600; color: #B45309;")
+            self.notice_label.setStyleSheet("font-size: 13px; font-weight: 600; color: #83580D;")
         else:
             self.notice_banner.setObjectName("ErrorBanner")
             self.notice_label.setStyleSheet("font-size: 13px; font-weight: 600; color: #B91C1C;")

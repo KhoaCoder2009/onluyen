@@ -55,9 +55,11 @@ class ExamHubApiClient:
             token = self._auth_token
 
         if token:
-            if sess.cookies.get("examhub_session") != token:
+            current = next((c.value for c in sess.cookies if c.name == "examhub_session"), None)
+            if current != token or sum(1 for c in sess.cookies if c.name == "examhub_session") > 1:
+                sess.cookies.clear()
                 sess.cookies.set("examhub_session", token, path="/")
-        elif "examhub_session" in sess.cookies:
+        elif any(c.name == "examhub_session" for c in sess.cookies):
             sess.cookies.clear()
         return sess
 
@@ -400,3 +402,49 @@ class ExamHubApiClient:
         with self._lock:
             self._media_cache[full_url] = raw
         return raw
+
+    # -------- Admin --------
+
+    def get_admin_dashboard(self) -> dict[str, Any]:
+        return self._request("GET", "/api/admin/dashboard")
+
+    def get_admin_exams(self) -> list[dict[str, Any]]:
+        data = self._request("GET", "/api/admin/exams")
+        return data.get("exams") or []
+
+    def set_admin_exam_status(self, exam_id: str, status: str) -> dict[str, Any]:
+        res = self._request("POST", f"/api/admin/exams/{exam_id}/status", json_body={"status": status})
+        self.invalidate_cache()
+        return res
+
+    def delete_admin_exam(self, exam_id: str) -> dict[str, Any]:
+        res = self._request("DELETE", f"/api/admin/exams/{exam_id}")
+        self.invalidate_cache()
+        return res
+
+    def get_admin_questions(self, q: str = "") -> list[dict[str, Any]]:
+        params = {"q": q} if q else None
+        data = self._request("GET", "/api/admin/questions", params=params)
+        return data.get("questions") or []
+
+    def get_admin_students(self, q: str = "") -> list[dict[str, Any]]:
+        params = {"q": q} if q else None
+        data = self._request("GET", "/api/admin/students", params=params)
+        return data.get("students") or []
+
+    def create_admin_student(self, payload: dict[str, Any]) -> dict[str, Any]:
+        return self._request("POST", "/api/admin/students", json_body=payload)
+
+    def set_admin_student_status(
+        self, student_id: str, status: str, class_name: str | None = None
+    ) -> dict[str, Any]:
+        return self._request(
+            "PATCH",
+            f"/api/admin/students/{student_id}",
+            json_body={"status": status, "className": class_name},
+        )
+
+    def get_admin_submissions(self, q: str = "") -> list[dict[str, Any]]:
+        params = {"q": q} if q else None
+        data = self._request("GET", "/api/admin/submissions", params=params)
+        return data.get("submissions") or []

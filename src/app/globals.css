@@ -1,3 +1,4 @@
+/* Hallmark · redesigned · Soft UI Pastel Academic (Hum-inspired tactile paper + Lavender) · genre: playful · scope: app */
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
 @import "highlight.js/styles/github.min.css";
@@ -46,6 +47,7 @@
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --paper-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
 }
 
 @layer base {
@@ -53,6 +55,7 @@
     color-scheme: light;
     scroll-behavior: smooth;
     background-color: var(--bg-canvas);
+    overflow-x: clip;
   }
 
   body {
@@ -61,6 +64,26 @@
     font-family: var(--font-sans), "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 2px;
   }
 
   ::selection {
@@ -104,11 +127,16 @@
 }
 
 /* Soft UI Card Surfaces */
+.paper-well {
+  background-color: #f5f2ff;
+  background-image: var(--paper-grain), radial-gradient(circle at 12% 10%, rgba(255, 255, 255, 0.72), transparent 55%);
+}
+
 .soft-card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-soft);
-  border-radius: 16px;
-  box-shadow: var(--shadow-soft-sm);
+  border-radius: 18px;
+  box-shadow: var(--shadow-soft-xs);
 }
 
 .soft-card-hover {
@@ -117,8 +145,19 @@
 
 .soft-card-hover:hover {
   transform: translateY(-2px);
-  box-shadow: var(--shadow-soft-md);
+  box-shadow: var(--shadow-soft-sm);
   border-color: var(--border-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* KaTeX responsive overflow on small screens */
@@ -129,41 +168,20 @@
   margin: 0.5rem 0;
 }
 
-/* Gentle Page Entrance */
+/* Crisp, GPU-only Page Transition */
 @keyframes pageFadeIn {
   from {
-    opacity: 0;
-    transform: translateY(6px);
+    opacity: 0.86;
+    transform: translate3d(0, 4px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .animate-page-fade {
-  animation: pageFadeIn 320ms var(--ease-out) both;
-}
-
-/* Gentle staggered entrance for direct children of a page */
-.animate-page-fade > * > * {
-  animation: pageRise 420ms var(--ease-out) both;
-}
-.animate-page-fade > * > *:nth-child(1) { animation-delay: 0ms; }
-.animate-page-fade > * > *:nth-child(2) { animation-delay: 60ms; }
-.animate-page-fade > * > *:nth-child(3) { animation-delay: 110ms; }
-.animate-page-fade > * > *:nth-child(4) { animation-delay: 160ms; }
-.animate-page-fade > * > *:nth-child(n + 5) { animation-delay: 200ms; }
-
-@keyframes pageRise {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  animation: pageFadeIn 170ms var(--ease-out) both;
 }
 
 /* Smooth cross-page fade for browsers supporting view transitions */

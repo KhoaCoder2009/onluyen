@@ -65,7 +65,7 @@ class ChoiceOptionCard(QFrame):
         row.addWidget(self.badge, alignment=Qt.AlignmentFlag.AlignTop)
 
         self.rich = AutoHeightRichText(
-            f"<div style='font-family:Segoe UI,sans-serif;font-size:13.5px;color:#2E241E;'>{body_html}</div>"
+            f"<div style='font-family:Segoe UI,sans-serif;font-size:13.5px;color:#303247;'>{body_html}</div>"
         )
         self.rich.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
         row.addWidget(self.rich, 1)
@@ -77,11 +77,11 @@ class ChoiceOptionCard(QFrame):
         radius = "8px" if self._multi else "14px"
         if selected:
             self.setStyleSheet(
-                "ChoiceOptionCard { background-color: #FFF1ED; border: 2px solid #F05252; "
-                "border-bottom: 3px solid #D93B3B; border-radius: 13px; }"
+                "ChoiceOptionCard { background-color: #F5F2FF; border: 2px solid #8175D8; "
+                "border-bottom: 3px solid #6D60C5; border-radius: 13px; }"
             )
             self.badge.setStyleSheet(
-                f"background-color: #F05252; color: #FFFFFF; border-radius: {radius}; "
+                f"background-color: #8175D8; color: #FFFFFF; border-radius: {radius}; "
                 "font-size: 12px; font-weight: 800;"
             )
         else:
@@ -91,7 +91,7 @@ class ChoiceOptionCard(QFrame):
                 "ChoiceOptionCard:hover { border-color: #CDBBA3; background-color: #FFF9EE; }"
             )
             self.badge.setStyleSheet(
-                f"background-color: #FFF5E4; color: #5E4F44; border: 1.5px solid #DFD1BE; border-radius: {radius}; "
+                f"background-color: #F7F7FC; color: #55576A; border: 1.5px solid #ECE8F2; border-radius: {radius}; "
                 "font-size: 12px; font-weight: 800;"
             )
 
@@ -165,9 +165,9 @@ class ExamRoomView(QWidget):
         left_meta = QVBoxLayout()
         left_meta.setSpacing(1)
         self.exam_title_lbl = QLabel("Phòng thi trực tuyến")
-        self.exam_title_lbl.setStyleSheet("font-size: 14.5px; font-weight: 800; color: #2E241E;")
+        self.exam_title_lbl.setStyleSheet("font-size: 14.5px; font-weight: 800; color: #303247;")
         self.subject_lbl = QLabel("")
-        self.subject_lbl.setStyleSheet("font-size: 11.5px; font-weight: 600; color: #7D6D60;")
+        self.subject_lbl.setStyleSheet("font-size: 11.5px; font-weight: 600; color: #6E7085;")
         left_meta.addWidget(self.exam_title_lbl)
         left_meta.addWidget(self.subject_lbl)
         tb.addLayout(left_meta, 1)
@@ -176,7 +176,7 @@ class ExamRoomView(QWidget):
         tb.addWidget(self.progress_pill)
 
         self.save_status_lbl = QLabel("Sẵn sàng")
-        self.save_status_lbl.setStyleSheet("font-size: 12px; font-weight: 600; color: #7D6D60; min-width: 125px;")
+        self.save_status_lbl.setStyleSheet("font-size: 12px; font-weight: 600; color: #6E7085; min-width: 125px;")
         tb.addWidget(self.save_status_lbl)
 
         self.timer_pill = QLabel("00:00")
@@ -184,7 +184,7 @@ class ExamRoomView(QWidget):
         self.timer_pill.setMinimumWidth(98)
         self.timer_pill.setStyleSheet(
             "background-color: #FFF9EE; border: 2px solid #E2D5C3; border-radius: 10px; "
-            "padding: 5px 12px; font-family: Consolas, monospace; font-size: 16px; font-weight: 800; color: #2E241E;"
+            "padding: 5px 12px; font-family: Consolas, monospace; font-size: 16px; font-weight: 800; color: #303247;"
         )
         tb.addWidget(self.timer_pill)
 
@@ -213,7 +213,7 @@ class ExamRoomView(QWidget):
         canvas_scroll = QScrollArea()
         canvas_scroll.setWidgetResizable(True)
         canvas_scroll.setFrameShape(QFrame.Shape.NoFrame)
-        canvas_scroll.setStyleSheet("background-color: #FFFBF2;")
+        canvas_scroll.setStyleSheet("background-color: #F9FAFC;")
 
         canvas_page = QWidget()
         canvas_page.setObjectName("CentralCanvas")
@@ -233,7 +233,7 @@ class ExamRoomView(QWidget):
         q_head = QHBoxLayout()
         q_head.setSpacing(8)
         self.q_num_lbl = QLabel("Câu 1 / 1")
-        self.q_num_lbl.setStyleSheet("font-size: 15.5px; font-weight: 800; color: #2E241E;")
+        self.q_num_lbl.setStyleSheet("font-size: 15.5px; font-weight: 800; color: #303247;")
         q_head.addWidget(self.q_num_lbl)
 
         self.q_type_pill = PillLabel("Trắc nghiệm", "neutral")
@@ -308,11 +308,11 @@ class ExamRoomView(QWidget):
         pl.setSpacing(12)
 
         p_title = QLabel("Bảng điều hướng câu hỏi")
-        p_title.setStyleSheet("font-size: 14px; font-weight: 800; color: #2E241E;")
+        p_title.setStyleSheet("font-size: 14px; font-weight: 800; color: #303247;")
         pl.addWidget(p_title)
 
         self.palette_stats = QLabel("Đã làm: 0 · Đánh dấu: 0")
-        self.palette_stats.setStyleSheet("font-size: 12px; font-weight: 600; color: #5E4F44;")
+        self.palette_stats.setStyleSheet("font-size: 12px; font-weight: 600; color: #55576A;")
         pl.addWidget(self.palette_stats)
 
         grid_scroll = QScrollArea()
@@ -334,7 +334,7 @@ class ExamRoomView(QWidget):
             "● Viền đỏ: Đang xem    ● Xanh: Đã trả lời\n"
             "● Vàng: Đánh dấu      ● Trắng: Chưa làm"
         )
-        legend.setStyleSheet("font-size: 11px; color: #7D6D60; line-height: 1.5;")
+        legend.setStyleSheet("font-size: 11px; color: #6E7085; line-height: 1.5;")
         pl.addWidget(legend)
 
         self.submit_side_btn = QPushButton("Nộp bài thi")
@@ -499,7 +499,7 @@ class ExamRoomView(QWidget):
         elif rem < 300:
             self.timer_pill.setStyleSheet(
                 "background-color: #FFFBEB; border: 1px solid #F59E0B; border-radius: 8px; "
-                "padding: 5px 12px; font-family: Consolas, monospace; font-size: 16px; font-weight: 700; color: #B45309;"
+                "padding: 5px 12px; font-family: Consolas, monospace; font-size: 16px; font-weight: 700; color: #83580D;"
             )
         else:
             self.timer_pill.setStyleSheet(
@@ -546,17 +546,17 @@ class ExamRoomView(QWidget):
 
             btn = self._palette_buttons[idx]
             is_cur = idx == self._current_idx
-            border = "2.5px solid #F05252" if is_cur else (
+            border = "2.5px solid #8175D8" if is_cur else (
                 "2px solid #F59E0B" if flagged else (
-                    "2px solid #34D399" if answered else "1.5px solid #DFD1BE"
+                    "2px solid #34D399" if answered else "1.5px solid #ECE8F2"
                 )
             )
-            bg = "#DCFCE7" if answered else ("#FEF3C7" if flagged else "#FFFFFF")
-            fg = "#047857" if answered else ("#B45309" if flagged else "#2E241E")
+            bg = "#DDF5E9" if answered else ("#FFE5D9" if flagged else "#FFFFFF")
+            fg = "#1F6E4C" if answered else ("#83580D" if flagged else "#303247")
             btn.setStyleSheet(
                 f"QPushButton {{ background-color: {bg}; border: {border}; color: {fg}; "
                 "border-radius: 10px; font-family: Consolas, monospace; font-size: 12.5px; font-weight: 800; padding: 0px; }}"
-                "QPushButton:hover { border-color: #F05252; }"
+                "QPushButton:hover { border-color: #8175D8; }"
             )
 
         self.progress_pill.setText(f"Đã làm {ans_cnt}/{total}")
@@ -730,7 +730,7 @@ class ExamRoomView(QWidget):
                 def _apply_tf_styles(val: Any, tb=true_btn, fb=false_btn) -> None:
                     if val is True:
                         tb.setStyleSheet(
-                            "background:#ECFDF5;border:1.5px solid #10B981;color:#047857;border-radius:7px;font-weight:700;"
+                            "background:#ECFDF5;border:1.5px solid #10B981;color:#1F6E4C;border-radius:7px;font-weight:700;"
                         )
                         fb.setStyleSheet(
                             "background:#FFFFFF;border:1px solid #CBD5E1;color:#475569;border-radius:7px;"
@@ -892,7 +892,7 @@ class ExamRoomView(QWidget):
         if flagged:
             self.flag_btn.setText("★ Đã đánh dấu (F)")
             self.flag_btn.setStyleSheet(
-                "background:#FFFBEB;border:1px solid #F59E0B;color:#B45309;border-radius:8px;padding:6px 12px;font-weight:700;"
+                "background:#FFFBEB;border:1px solid #F59E0B;color:#83580D;border-radius:8px;padding:6px 12px;font-weight:700;"
             )
         else:
             self.flag_btn.setText("Đánh dấu xem lại (F)")

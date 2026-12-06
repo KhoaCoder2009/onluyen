@@ -56,9 +56,6 @@ export function ExamCard({ exam }: { exam: ExamCardItem }) {
       <div className="min-w-0 space-y-2.5">
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={statusTone}>
-            {exam.effectiveStatus === "OPEN" ? (
-              <span className="h-1.5 w-1.5 rounded-full bg-[#27895F]" />
-            ) : null}
             {statusText}
           </Badge>
 

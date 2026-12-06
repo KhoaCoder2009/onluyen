@@ -190,17 +190,17 @@ export default async function StudentHomePage() {
       initialSubjects={sidebarSubjects}
     >
       <div className="space-y-8">
-        {/* Soft Pastel Welcome Banner */}
-        <section className="relative overflow-hidden rounded-2xl border border-[#DDD4FB] bg-[#F5F2FF] p-6 sm:p-7 shadow-[var(--shadow-soft-sm)]">
+        {/* Tactile Pastel Paper Hero */}
+        <section className="paper-well relative overflow-hidden rounded-[22px] border border-[#DDD4FB] p-6 sm:p-8 shadow-[var(--shadow-soft-sm)]">
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <div className="max-w-xl space-y-3">
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[#303247] leading-tight">
-                Chào mừng bạn đến với ExamHub!
+            <div className="max-w-xl space-y-3.5">
+              <h1 className="text-2xl sm:text-[32px] font-bold tracking-[-0.025em] text-[#303247] leading-[1.15]">
+                Luyện thi trực tuyến chuẩn xác, nhẹ nhàng mỗi ngày
               </h1>
               <p className="text-sm sm:text-base text-[#55576A] leading-relaxed">
-                Chọn môn thi và bắt đầu chinh phục những thử thách.
+                Chọn môn học, làm bài theo thời gian thực và xem lời giải chi tiết ngay sau khi nộp.
               </p>
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link href="/subjects">
                   <Button size="lg">
                     <BookOpen className="h-4 w-4" />
@@ -225,8 +225,29 @@ export default async function StudentHomePage() {
               </div>
             </div>
 
-            <WelcomeAcademicArt className="hidden sm:block h-36 w-52 lg:h-40 lg:w-60" />
+            <WelcomeAcademicArt className="hidden sm:block h-36 w-52 lg:h-40 lg:w-60 shrink-0" />
           </div>
+
+          <dl className="mt-6 grid grid-cols-3 divide-x divide-[#DDD4FB]/80 border-t border-[#DDD4FB]/80 pt-4">
+            <div className="pr-4">
+              <dt className="text-xs font-medium text-[#6E7085]">Môn học đang mở</dt>
+              <dd className="mt-0.5 text-lg sm:text-xl font-bold text-[#303247] tabular-nums">
+                {subjects.length}
+              </dd>
+            </div>
+            <div className="px-4">
+              <dt className="text-xs font-medium text-[#6E7085]">Đề thi sẵn sàng</dt>
+              <dd className="mt-0.5 text-lg sm:text-xl font-bold text-[#5346A8] tabular-nums">
+                {totalOpenExams}
+              </dd>
+            </div>
+            <div className="pl-4">
+              <dt className="text-xs font-medium text-[#6E7085]">Ngân hàng câu hỏi</dt>
+              <dd className="mt-0.5 text-lg sm:text-xl font-bold text-[#303247] tabular-nums">
+                {totalQuestions}
+              </dd>
+            </div>
+          </dl>
         </section>
 
         {/* Prominent Access-Code Card */}
@@ -239,8 +260,8 @@ export default async function StudentHomePage() {
               <h2 className="text-lg sm:text-xl font-bold tracking-[-0.02em] text-[#303247]">
                 Các môn thi trực tuyến
               </h2>
-              <p className="text-xs font-semibold text-[#6E7085] tabular-nums">
-                {subjects.length} môn học · {totalOpenExams} đề đang mở · {totalQuestions} câu hỏi ngân hàng
+              <p className="text-xs font-medium text-[#6E7085]">
+                Chọn môn để xem danh sách đề thi mới nhất và bắt đầu luyện tập.
               </p>
             </div>
             <Link

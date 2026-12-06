@@ -245,11 +245,11 @@ export function AdminShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-[#FFF9F5] overflow-x-hidden">
+    <div className="flex min-h-screen bg-[#FFF9F5] overflow-x-clip">
       {/* Desktop Sidebar */}
       <aside
         className={cn(
-          "hidden lg:fixed lg:inset-y-0 lg:flex lg:flex-col border-r border-[#ECE8F2] bg-white transition-[width] duration-200 ease-[var(--ease-out)]",
+          "hidden lg:fixed lg:inset-y-0 lg:flex lg:flex-col border-r border-[#ECE8F2] bg-white",
           collapsed ? "lg:w-[76px]" : "lg:w-[256px]"
         )}
       >
@@ -273,7 +273,7 @@ export function AdminShell({
 
       <div
         className={cn(
-          "flex flex-1 flex-col min-w-0 transition-[padding-left] duration-200 ease-[var(--ease-out)]",
+          "flex flex-1 flex-col min-w-0",
           collapsed ? "lg:pl-[76px]" : "lg:pl-[256px]"
         )}
       >

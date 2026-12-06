@@ -302,7 +302,7 @@ export function StudentShell({
         {subjects.length > 0 ? (
           <div className="space-y-1.5">
             {!isCompact ? (
-              <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-[#6E7085]">
+              <p className="px-3 text-xs font-semibold text-[#6E7085]">
                 Môn thi trực tuyến
               </p>
             ) : (
@@ -441,11 +441,11 @@ export function StudentShell({
   );
 
   return (
-    <div className="min-h-screen bg-[#FFF9F5] overflow-x-hidden">
+    <div className="min-h-screen bg-[#FFF9F5] overflow-x-clip">
       {/* Desktop Fixed Soft Sidebar */}
       <aside
         className={cn(
-          "hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:flex-col border-r border-[#ECE8F2] bg-white transition-[width] duration-200 ease-[var(--ease-out)]",
+          "hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:flex-col border-r border-[#ECE8F2] bg-white",
           collapsed ? "lg:w-[76px]" : "lg:w-[252px]"
         )}
       >
@@ -470,7 +470,7 @@ export function StudentShell({
       {/* Main Content Area */}
       <div
         className={cn(
-          "flex min-h-screen flex-col transition-[padding-left] duration-200 ease-[var(--ease-out)]",
+          "flex min-h-screen flex-col",
           collapsed ? "lg:pl-[76px]" : "lg:pl-[252px]"
         )}
       >

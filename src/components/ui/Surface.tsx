@@ -67,7 +67,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-[#ECE8F2] bg-white shadow-[var(--shadow-soft-sm)]",
+        "rounded-[20px] border border-[#ECE8F2] bg-white shadow-[var(--shadow-soft-xs)]",
         interactive && "soft-card-hover",
         className
       )}
@@ -425,7 +425,7 @@ export function TableHead({
   return (
     <thead
       className={cn(
-        "border-b border-[#ECE8F2] bg-[#F7F7FC] text-xs font-bold text-[#55576A] uppercase tracking-wide",
+        "border-b border-[#ECE8F2] bg-[#F7F7FC] text-xs font-semibold text-[#55576A]",
         className
       )}
     >

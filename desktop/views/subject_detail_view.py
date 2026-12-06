@@ -133,7 +133,7 @@ class SubjectDetailView(QWidget):
         self.title_label.setObjectName("PageTitle")
         name_line.addWidget(self.title_label)
         self.group_label = QLabel("")
-        self.group_label.setStyleSheet("font-size: 12px; font-weight: 700; color: #7D6D60;")
+        self.group_label.setStyleSheet("font-size: 12px; font-weight: 700; color: #6E7085;")
         name_line.addWidget(self.group_label)
         name_line.addStretch(1)
         text_col.addLayout(name_line)
@@ -166,7 +166,7 @@ class SubjectDetailView(QWidget):
         # Status Tabs
         tabs_box = QFrame()
         tabs_box.setStyleSheet(
-            "background-color: #F4E9D8; border: 1.5px solid #E5D6C0; border-radius: 12px;"
+            "background-color: #F7F7FC; border: 1.5px solid #ECE8F2; border-radius: 12px;"
         )
         tabs_layout = QHBoxLayout(tabs_box)
         tabs_layout.setContentsMargins(4, 4, 4, 4)
@@ -187,7 +187,7 @@ class SubjectDetailView(QWidget):
 
         grade_box = QFrame()
         grade_box.setStyleSheet(
-            "background-color: #F4E9D8; border: 1.5px solid #E5D6C0; border-radius: 12px;"
+            "background-color: #F7F7FC; border: 1.5px solid #ECE8F2; border-radius: 12px;"
         )
         grade_layout = QHBoxLayout(grade_box)
         grade_layout.setContentsMargins(4, 4, 4, 4)
@@ -537,10 +537,10 @@ class SubjectDetailView(QWidget):
             el.setSpacing(8)
             t = QLabel("Chưa có đề thi phù hợp bộ lọc")
             t.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            t.setStyleSheet("font-size: 15px; font-weight: 700; color: #2E241E;")
+            t.setStyleSheet("font-size: 15px; font-weight: 700; color: #303247;")
             d = QLabel("Thử chuyển sang trạng thái khác hoặc bấm Xóa lọc để xem toàn bộ đề thi.")
             d.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            d.setStyleSheet("font-size: 13px; color: #7D6D60;")
+            d.setStyleSheet("font-size: 13px; color: #6E7085;")
             el.addWidget(t)
             el.addWidget(d)
             self.ledger_layout.addWidget(empty)
@@ -579,8 +579,8 @@ class SubjectDetailView(QWidget):
             title_btn = QPushButton(str(ex.get("title", "")).replace("&", "&&"))
             title_btn.setStyleSheet(
                 "QPushButton { border: none; padding: 0px; text-align: left; font-size: 15.5px; "
-                "font-weight: 800; color: #2E241E; background: transparent; }"
-                "QPushButton:hover { color: #F05252; }"
+                "font-weight: 800; color: #303247; background: transparent; }"
+                "QPushButton:hover { color: #8175D8; }"
             )
             title_btn.setCursor(Qt.CursorShape.PointingHandCursor)
             title_btn.clicked.connect(lambda _chk=False, id_=eid: self.exam_selected.emit(id_))
@@ -598,7 +598,7 @@ class SubjectDetailView(QWidget):
                 f"Đã làm {used}/{lim} lượt   ·   Mở: {start_str} — Hạn: {end_str}"
             )
             meta.setWordWrap(True)
-            meta.setStyleSheet("font-size: 12px; color: #5E4F44;")
+            meta.setStyleSheet("font-size: 12px; color: #55576A;")
             info.addWidget(meta)
 
             rl.addLayout(info, 1)

@@ -74,7 +74,7 @@ class HistoryView(QWidget):
         ctrl = QHBoxLayout()
         seg = QFrame()
         seg.setStyleSheet(
-            "background-color: #F4E9D8; border: 1.5px solid #E5D6C0; border-radius: 12px;"
+            "background-color: #F7F7FC; border: 1.5px solid #ECE8F2; border-radius: 12px;"
         )
         sl = QHBoxLayout(seg)
         sl.setContentsMargins(4, 4, 4, 4)

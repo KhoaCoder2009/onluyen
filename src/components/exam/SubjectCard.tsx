@@ -35,21 +35,21 @@ export function SubjectCard({ subject }: { subject: SubjectCardData }) {
 
   return (
     <article
-      className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border bg-white p-5 sm:p-6 shadow-[var(--shadow-soft-sm)] transition-[transform,box-shadow,border-color,background-color] duration-200 ease-[var(--ease-out)] hover:-translate-y-1 hover:shadow-[var(--shadow-soft-md)]"
+      className="group relative flex h-full flex-col justify-between overflow-hidden rounded-[20px] border bg-white p-5 sm:p-6 shadow-[var(--shadow-soft-xs)] transition-[transform,box-shadow,border-color] duration-200 ease-[var(--ease-out)] hover:-translate-y-0.5 hover:shadow-[var(--shadow-soft-sm)]"
       style={{
         borderColor: palette.border,
       }}
     >
-      {/* Subtle pastel top corner glow & 2.5D clay art */}
+      {/* Subtle pastel top tint & academic art */}
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-24 opacity-55 transition-opacity duration-200 group-hover:opacity-85"
+        className="pointer-events-none absolute inset-x-0 top-0 h-22 opacity-50 transition-opacity duration-200 group-hover:opacity-80"
         style={{ backgroundColor: palette.softBg }}
         aria-hidden="true"
       />
       <SubjectCornerArt
         slug={subject.slug}
         icon={subject.icon}
-        className="pointer-events-none absolute right-1 top-8 h-24 w-28 opacity-50 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        className="pointer-events-none absolute right-1 top-8 h-24 w-28 opacity-45"
       />
 
       <div className="relative space-y-4">
@@ -59,19 +59,15 @@ export function SubjectCard({ subject }: { subject: SubjectCardData }) {
             icon={subject.icon}
             name={subject.name}
             size="lg"
-            className="group-hover:scale-105 group-hover:-rotate-3"
           />
           <Badge tone={statusTone} className="mt-0.5">
-            {openCount > 0 ? (
-              <span className="h-1.5 w-1.5 rounded-full bg-[#27895F]" />
-            ) : null}
             {statusText}
           </Badge>
         </div>
 
         <div className="space-y-1.5">
           <p
-            className="text-xs font-bold tracking-wide"
+            className="text-xs font-semibold"
             style={{ color: palette.ink }}
           >
             {meta.groupLabel}

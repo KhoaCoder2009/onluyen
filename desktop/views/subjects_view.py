@@ -18,7 +18,7 @@ from PyQt6.QtWidgets import (
 from desktop.api_client import ApiError, ExamHubApiClient
 from desktop.config import SUBJECT_GROUPS, get_subject_group
 from desktop.math_format import match_vi
-from desktop.theme import mascot_header_pixmap, subject_geometry_pixmap
+from desktop.theme import get_subject_palette, mascot_header_pixmap, subject_geometry_pixmap
 from desktop.widgets.svg_badge import (
     PillLabel,
     h_divider,
@@ -75,22 +75,27 @@ class SubjectsView(QWidget):
         root.setContentsMargins(0, 0, 0, 32)
         root.setSpacing(0)
 
-        # Header Band with Friendly Mascot
+        # Soft Pastel Welcome Banner inside workspace
+        body = QWidget()
+        body_layout = QVBoxLayout(body)
+        body_layout.setContentsMargins(32, 24, 32, 0)
+        body_layout.setSpacing(18)
+
         header = QFrame()
         header.setObjectName("HeaderBand")
         hb_outer = QHBoxLayout(header)
-        hb_outer.setContentsMargins(32, 18, 28, 18)
-        hb_outer.setSpacing(18)
+        hb_outer.setContentsMargins(26, 20, 24, 20)
+        hb_outer.setSpacing(20)
 
         hb_layout = QVBoxLayout()
         hb_layout.setSpacing(6)
 
-        title = QLabel("Danh mục môn thi")
+        title = QLabel("Chào mừng bạn đến với ExamHub Studio!")
         title.setObjectName("PageTitle")
         hb_layout.addWidget(title)
 
         sub = QLabel(
-            "Chọn môn học để xem đề thi đang mở, lịch thi sắp tới hoặc nhập mã dự thi do giáo viên cấp."
+            "Chọn môn thi và bắt đầu chinh phục những thử thách. Đồng bộ trực tiếp với hệ thống trực tuyến."
         )
         sub.setObjectName("MutedText")
         sub.setWordWrap(True)
@@ -102,18 +107,12 @@ class SubjectsView(QWidget):
         hb_outer.addLayout(hb_layout, 1)
 
         mascot_lbl = QLabel()
-        mascot_lbl.setFixedSize(210, 126)
+        mascot_lbl.setFixedSize(204, 136)
         mascot_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        mascot_lbl.setPixmap(mascot_header_pixmap(210, 126))
+        mascot_lbl.setPixmap(mascot_header_pixmap(204, 136))
         hb_outer.addWidget(mascot_lbl)
 
-        root.addWidget(header)
-
-        # Main workspace container
-        body = QWidget()
-        body_layout = QVBoxLayout(body)
-        body_layout.setContentsMargins(32, 22, 32, 0)
-        body_layout.setSpacing(18)
+        body_layout.addWidget(header)
 
         # Inline Access-Code Bar
         code_bar = QFrame()
@@ -125,9 +124,9 @@ class SubjectsView(QWidget):
         cb_text = QVBoxLayout()
         cb_text.setSpacing(2)
         cb_title = QLabel("Vào phòng thi bằng mã dự thi")
-        cb_title.setStyleSheet("font-size: 13.5px; font-weight: 700; color: #2E241E;")
-        cb_hint = QLabel("Dành cho kỳ thi riêng hoặc đề thi bảo mật theo lớp")
-        cb_hint.setStyleSheet("font-size: 12px; color: #7D6D60;")
+        cb_title.setStyleSheet("font-size: 14px; font-weight: 700; color: #303247;")
+        cb_hint = QLabel("Dành cho đề thi bảo mật hoặc phòng kiểm tra theo lớp do giáo viên cấp mã")
+        cb_hint.setStyleSheet("font-size: 12px; color: #6E7085;")
         cb_text.addWidget(cb_title)
         cb_text.addWidget(cb_hint)
         cb_layout.addLayout(cb_text, 1)
@@ -154,7 +153,7 @@ class SubjectsView(QWidget):
         cf_layout = QHBoxLayout(self.code_feedback)
         cf_layout.setContentsMargins(12, 8, 12, 8)
         self.code_feedback_label = QLabel("")
-        self.code_feedback_label.setStyleSheet("color: #BE123C; font-size: 12.5px; font-weight: 600;")
+        self.code_feedback_label.setStyleSheet("color: #9E2F5A; font-size: 12.5px; font-weight: 600;")
         self.code_feedback_label.setWordWrap(True)
         cf_layout.addWidget(self.code_feedback_label, 1)
         self.code_login_btn = QPushButton("Đăng nhập")
@@ -172,7 +171,7 @@ class SubjectsView(QWidget):
 
         seg_box = QFrame()
         seg_box.setStyleSheet(
-            "background-color: #F4E9D8; border: 1.5px solid #E5D6C0; border-radius: 12px;"
+            "background-color: #F7F7FC; border: 1.5px solid #ECE8F2; border-radius: 13px;"
         )
         seg_layout = QHBoxLayout(seg_box)
         seg_layout.setContentsMargins(4, 4, 4, 4)
@@ -377,6 +376,7 @@ class SubjectsView(QWidget):
     def _build_lead_band(self, s: dict[str, Any]) -> QWidget:
         slug = str(s.get("slug", ""))
         icon = str(s.get("icon", "book"))
+        pal = get_subject_palette(icon)
         _, group_label = get_subject_group(slug)
         open_cnt = int(s.get("openExamCount", 0))
         total_cnt = int(s.get("totalExamCount", 0))
@@ -384,6 +384,10 @@ class SubjectsView(QWidget):
         featured = s.get("featuredExam")
 
         card = ClickableSubjectCard(slug)
+        card.setStyleSheet(
+            f"QFrame#HairlineCard {{ background-color: #FFFFFF; border: 1.5px solid {pal['border']}; border-radius: 16px; }}"
+            f"QFrame#HairlineCard:hover {{ background-color: {pal['soft']}; border-color: {pal['accent']}; }}"
+        )
         card.clicked.connect(self.subject_selected.emit)
         main_row = QHBoxLayout(card)
         main_row.setContentsMargins(24, 20, 24, 20)
@@ -400,7 +404,7 @@ class SubjectsView(QWidget):
         title_line = QHBoxLayout()
         title_line.setSpacing(8)
         name_lbl = QLabel(str(s.get("name", "")))
-        name_lbl.setStyleSheet("font-size: 20px; font-weight: 800; color: #2E241E;")
+        name_lbl.setStyleSheet("font-size: 20px; font-weight: 800; color: #303247;")
         title_line.addWidget(name_lbl)
         title_line.addWidget(PillLabel(group_label, "neutral"))
         if open_cnt > 0:
@@ -415,7 +419,7 @@ class SubjectsView(QWidget):
 
         desc = QLabel(str(s.get("description", "")))
         desc.setWordWrap(True)
-        desc.setStyleSheet("font-size: 13px; color: #5E4F44; line-height: 1.45;")
+        desc.setStyleSheet("font-size: 13px; color: #55576A; line-height: 1.45;")
         left.addWidget(desc)
 
         actions = QHBoxLayout()
@@ -454,12 +458,17 @@ class SubjectsView(QWidget):
     def _build_subject_card(self, s: dict[str, Any]) -> QWidget:
         slug = str(s.get("slug", ""))
         icon = str(s.get("icon", "book"))
+        pal = get_subject_palette(icon)
         _, group_label = get_subject_group(slug)
         open_cnt = int(s.get("openExamCount", 0))
         total_cnt = int(s.get("totalExamCount", 0))
         q_cnt = int(s.get("questionCount", 0))
 
         card = ClickableSubjectCard(slug)
+        card.setStyleSheet(
+            f"QFrame#HairlineCard {{ background-color: #FFFFFF; border: 1.5px solid {pal['border']}; border-radius: 16px; }}"
+            f"QFrame#HairlineCard:hover {{ background-color: {pal['soft']}; border-color: {pal['accent']}; }}"
+        )
         card.clicked.connect(self.subject_selected.emit)
         layout = QVBoxLayout(card)
         layout.setContentsMargins(18, 16, 18, 16)
@@ -467,14 +476,14 @@ class SubjectsView(QWidget):
 
         head = QHBoxLayout()
         head.setSpacing(10)
-        head.addWidget(make_subject_icon_box(icon, box_size=44, icon_size=24))
+        head.addWidget(make_subject_icon_box(icon, box_size=46, icon_size=24))
 
         title_col = QVBoxLayout()
-        title_col.setSpacing(1)
+        title_col.setSpacing(2)
         name_lbl = QLabel(str(s.get("name", "")))
-        name_lbl.setStyleSheet("font-size: 16px; font-weight: 800; color: #2E241E;")
+        name_lbl.setStyleSheet("font-size: 16px; font-weight: 800; color: #303247;")
         grp_lbl = QLabel(group_label)
-        grp_lbl.setStyleSheet("font-size: 11.5px; font-weight: 600; color: #7D6D60;")
+        grp_lbl.setStyleSheet(f"font-size: 11.5px; font-weight: 700; color: {pal['ink']};")
         title_col.addWidget(name_lbl)
         title_col.addWidget(grp_lbl)
         head.addLayout(title_col, 1)
@@ -488,7 +497,7 @@ class SubjectsView(QWidget):
         desc = QLabel(str(s.get("description", "")))
         desc.setWordWrap(True)
         desc.setMinimumHeight(38)
-        desc.setStyleSheet("font-size: 12.5px; color: #5E4F44;")
+        desc.setStyleSheet("font-size: 12.5px; color: #55576A;")
         layout.addWidget(desc)
 
         layout.addWidget(h_divider())
@@ -499,7 +508,11 @@ class SubjectsView(QWidget):
         foot.addWidget(stats, 1)
 
         go_btn = QPushButton("Xem đề →")
-        go_btn.setObjectName("LinkButton")
+        go_btn.setStyleSheet(
+            f"QPushButton {{ background-color: {pal['bg']}; color: {pal['ink']}; border: none; "
+            f"border-radius: 10px; padding: 5px 12px; font-size: 12px; font-weight: 700; }}"
+            f"QPushButton:hover {{ background-color: {pal['border']}; }}"
+        )
         go_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         go_btn.clicked.connect(lambda _chk=False, sl=slug: self.subject_selected.emit(sl))
         foot.addWidget(go_btn)
